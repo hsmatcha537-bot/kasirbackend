@@ -1,0 +1,15 @@
+meta {
+  name: Detailed Sales Report
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/reports/sales?groupBy=daily
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

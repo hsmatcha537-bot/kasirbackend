@@ -1,0 +1,29 @@
+meta {
+  name: Adjust Stock Opname
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/products/stock/adjust
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "productId": "GANTI_DENGAN_PRODUCT_ID",
+    "variantId": "GANTI_DENGAN_VARIANT_ID",
+    "qty": 55,
+    "type": "adjustment",
+    "notes": "Penyesuaian stok opname fisik akhir bulan"
+  }
+}

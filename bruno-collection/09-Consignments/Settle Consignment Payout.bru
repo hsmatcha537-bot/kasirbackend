@@ -1,0 +1,15 @@
+meta {
+  name: Settle Consignment Payout
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/consignments/GANTI_DENGAN_CONSIGNMENT_ID/settle
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

@@ -1,0 +1,29 @@
+meta {
+  name: Create Customer
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/customers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Budi Santoso",
+    "phone": "081987654321",
+    "email": "budi.santoso@gmail.com",
+    "address": "Jl. Mawar No. 12, Jakarta",
+    "creditLimit": 1500000
+  }
+}

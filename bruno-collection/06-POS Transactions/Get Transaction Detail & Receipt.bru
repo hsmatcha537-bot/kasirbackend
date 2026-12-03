@@ -1,0 +1,15 @@
+meta {
+  name: Get Transaction Detail & Receipt
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/transactions/detail/GANTI_DENGAN_TRANSACTION_ID
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

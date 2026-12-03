@@ -1,0 +1,27 @@
+meta {
+  name: Open Shift Kasir
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/shifts/open
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "openingCash": 200000,
+    "deviceId": "AND-998877665544-UUID",
+    "notes": "Modal awal kasir pagi pecahan kecil"
+  }
+}

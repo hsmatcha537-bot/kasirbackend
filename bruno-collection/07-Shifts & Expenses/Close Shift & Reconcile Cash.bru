@@ -1,0 +1,27 @@
+meta {
+  name: Close Shift & Reconcile Cash
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/shifts/close
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "shiftId": "GANTI_DENGAN_SHIFT_ID",
+    "closingCash": 1250000,
+    "notes": "Tutup kasir shift sore, uang fisik sesuai"
+  }
+}

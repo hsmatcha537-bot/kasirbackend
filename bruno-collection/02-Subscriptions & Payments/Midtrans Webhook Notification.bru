@@ -1,0 +1,24 @@
+meta {
+  name: Midtrans Webhook Notification
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/subscriptions/webhook/midtrans
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "order_id": "SUB-1700000000-1234",
+    "transaction_status": "settlement",
+    "payment_type": "qris",
+    "gross_amount": "399000.00"
+  }
+}

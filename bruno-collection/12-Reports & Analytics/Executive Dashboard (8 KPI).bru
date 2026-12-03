@@ -1,0 +1,15 @@
+meta {
+  name: Executive Dashboard (8 KPI)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/reports/dashboard
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

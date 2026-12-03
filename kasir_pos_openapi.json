@@ -1,0 +1,750 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Kasir POS Backend API",
+    "version": "1.0.0",
+    "description": "Dokumentasi API Kasir POS Modern (Model Subscription, Lisensi Device, Kasir POS, Shift, Konsinyasi, Pre-Order, Laporan & Offline Sync)"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3001",
+      "description": "Local Development Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": ["00 - System"],
+        "summary": "Health Check Server",
+        "security": [],
+        "responses": {
+          "200": { "description": "Server is running smoothly" }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": ["01 - Auth & Users"],
+        "summary": "Registrasi Toko & Akun Owner",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "storeName": "Toko Berkah Sejahtera",
+                "businessMode": "retail_grosir",
+                "name": "Ahmad Dani",
+                "email": "owner@tokoberkah.com",
+                "password": "Password123!",
+                "phone": "081234567890"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Registrasi Berhasil" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["01 - Auth & Users"],
+        "summary": "Login Pengguna & Dapatkan Token JWT",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "email": "owner@tokoberkah.com",
+                "password": "Password123!"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login Berhasil" }
+        }
+      }
+    },
+    "/api/auth/profile": {
+      "get": {
+        "tags": ["01 - Auth & Users"],
+        "summary": "Ambil Profil Pengguna Aktif",
+        "responses": {
+          "200": { "description": "Profil User" }
+        }
+      }
+    },
+    "/api/auth/users": {
+      "get": {
+        "tags": ["01 - Auth & Users"],
+        "summary": "Daftar Staf & Kasir Toko",
+        "responses": {
+          "200": { "description": "List Staf" }
+        }
+      },
+      "post": {
+        "tags": ["01 - Auth & Users"],
+        "summary": "Tambah User Kasir / Staf Baru",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "Siti Kasir",
+                "email": "siti.kasir@tokoberkah.com",
+                "password": "KasirPassword123!",
+                "role": "cashier",
+                "pin_code": "123456",
+                "permissions": {
+                  "pos_checkout": true,
+                  "refund_transaction": false,
+                  "manage_products": false
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "User kasir berhasil dibuat" }
+        }
+      }
+    },
+    "/api/subscriptions/plans": {
+      "get": {
+        "tags": ["02 - Subscriptions & Payments"],
+        "summary": "Daftar Paket Langganan",
+        "security": [],
+        "responses": {
+          "200": { "description": "List Paket" }
+        }
+      }
+    },
+    "/api/subscriptions/status": {
+      "get": {
+        "tags": ["02 - Subscriptions & Payments"],
+        "summary": "Status Langganan Toko Saat Ini",
+        "responses": {
+          "200": { "description": "Status Langganan" }
+        }
+      }
+    },
+    "/api/subscriptions/checkout": {
+      "post": {
+        "tags": ["02 - Subscriptions & Payments"],
+        "summary": "Buat Checkout Midtrans Snap",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "planId": "GANTI_DENGAN_ID_PLAN"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Token Snap Berhasil Dibuat" }
+        }
+      }
+    },
+    "/api/subscriptions/webhook/midtrans": {
+      "post": {
+        "tags": ["02 - Subscriptions & Payments"],
+        "summary": "Webhook Notifikasi Pembayaran Midtrans",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "order_id": "SUB-1700000000-1234",
+                "transaction_status": "settlement",
+                "payment_type": "qris",
+                "gross_amount": "399000.00"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Webhook Handled" }
+        }
+      }
+    },
+    "/api/licenses": {
+      "get": {
+        "tags": ["03 - Device Licenses"],
+        "summary": "Daftar Kunci Lisensi Device Toko",
+        "responses": {
+          "200": { "description": "List Lisensi" }
+        }
+      }
+    },
+    "/api/licenses/activate": {
+      "post": {
+        "tags": ["03 - Device Licenses"],
+        "summary": "Aktivasi Perangkat HP Android dengan License Key",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "licenseKey": "POS-A1B2-C3D4-E5F6-7890",
+                "deviceId": "AND-998877665544-UUID",
+                "deviceName": "Xiaomi Redmi Note 12",
+                "deviceModel": "22111317G"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Perangkat Berhasil Diaktivasi" }
+        }
+      }
+    },
+    "/api/licenses/verify": {
+      "get": {
+        "tags": ["03 - Device Licenses"],
+        "summary": "Verifikasi Status Lisensi Device",
+        "security": [],
+        "parameters": [
+          { "name": "licenseKey", "in": "query", "required": true, "schema": { "type": "string" }, "example": "POS-A1B2-C3D4-E5F6-7890" },
+          { "name": "deviceId", "in": "query", "required": true, "schema": { "type": "string" }, "example": "AND-998877665544-UUID" }
+        ],
+        "responses": {
+          "200": { "description": "Status Verifikasi" }
+        }
+      }
+    },
+    "/api/licenses/transfer": {
+      "post": {
+        "tags": ["03 - Device Licenses"],
+        "summary": "Pindahkan Aktivasi Lisensi ke HP Baru (Pindah HP)",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "licenseKey": "POS-A1B2-C3D4-E5F6-7890",
+                "newDeviceId": "AND-112233445566-NEW-UUID",
+                "newDeviceName": "Samsung Galaxy A54",
+                "newDeviceModel": "SM-A546E"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Lisensi Berhasil Dipindahkan" }
+        }
+      }
+    },
+    "/api/products": {
+      "get": {
+        "tags": ["04 - Products & Stock"],
+        "summary": "Ambil Daftar Produk & Stok (Paging & Search)",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 20 } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Daftar Produk" } }
+      },
+      "post": {
+        "tags": ["04 - Products & Stock"],
+        "summary": "Tambah Produk Baru beserta Varian, Multi-Satuan & Grosir",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "Minyak Goreng Sawit 2L",
+                "barcode": "8991234567890",
+                "sku": "MYK-SWT-2L",
+                "unit": "pouch",
+                "allowDecimal": false,
+                "trackStock": true,
+                "minStockAlert": 10,
+                "variants": [
+                  {
+                    "name": "Pouch 2 Liter",
+                    "barcode": "8991234567890",
+                    "purchasePrice": 30000,
+                    "sellingPrice": 34000,
+                    "stock": 50
+                  }
+                ],
+                "units": [
+                  {
+                    "unitName": "Karton (6 Pouch)",
+                    "conversionRate": 6,
+                    "sellingPrice": 198000,
+                    "barcode": "8991234567999"
+                  }
+                ],
+                "priceTiers": [
+                  {
+                    "minQty": 3,
+                    "price": 33000
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Produk Berhasil Dibuat" } }
+      }
+    },
+    "/api/products/categories": {
+      "get": {
+        "tags": ["04 - Products & Stock"],
+        "summary": "Daftar Kategori Produk",
+        "responses": { "200": { "description": "List Kategori" } }
+      },
+      "post": {
+        "tags": ["04 - Products & Stock"],
+        "summary": "Buat Kategori Baru",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "Sembako & Bahan Pokok",
+                "icon": "shopping-bag"
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Kategori Dibuat" } }
+      }
+    },
+    "/api/products/stock/adjust": {
+      "post": {
+        "tags": ["04 - Products & Stock"],
+        "summary": "Penyesuaian Stok / Opname Fisik",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "productId": "PASTE_PRODUCT_ID",
+                "variantId": "PASTE_VARIANT_ID",
+                "qty": 55,
+                "type": "adjustment",
+                "notes": "Opname fisik akhir bulan"
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Stok Diperbarui" } }
+      }
+    },
+    "/api/products/stock/expiring-batches": {
+      "get": {
+        "tags": ["04 - Products & Stock"],
+        "summary": "Peringatan Batch Produk Mendekati Kadaluarsa",
+        "parameters": [
+          { "name": "days", "in": "query", "schema": { "type": "integer", "default": 30 } }
+        ],
+        "responses": { "200": { "description": "List Batch Kadaluarsa" } }
+      }
+    },
+    "/api/promos": {
+      "get": {
+        "tags": ["05 - Promotions"],
+        "summary": "Daftar Promo Toko",
+        "parameters": [
+          { "name": "activeOnly", "in": "query", "schema": { "type": "boolean", "default": true } }
+        ],
+        "responses": { "200": { "description": "Daftar Promo" } }
+      },
+      "post": {
+        "tags": ["05 - Promotions"],
+        "summary": "Buat Promo Tebus Murah / Buy X Get Y",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "Tebus Murah Minyak Rp 10.000",
+                "promoType": "tebus_murah",
+                "minPurchase": 100000,
+                "startDate": "2026-01-01T00:00:00Z",
+                "endDate": "2026-12-31T23:59:59Z",
+                "rules": {
+                  "rewardProductId": "PASTE_PRODUCT_ID",
+                  "specialPrice": 10000,
+                  "maxQty": 1
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Promo Dibuat" } }
+      }
+    },
+    "/api/transactions": {
+      "get": {
+        "tags": ["06 - POS Transactions"],
+        "summary": "Daftar Riwayat Transaksi Penjualan",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 20 } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Riwayat Transaksi" } }
+      },
+      "post": {
+        "tags": ["06 - POS Transactions"],
+        "summary": "Checkout Transaksi Kasir POS Baru",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "deviceId": "AND-998877665544-UUID",
+                "items": [
+                  {
+                    "productId": "PASTE_PRODUCT_ID",
+                    "variantId": "PASTE_VARIANT_ID",
+                    "name": "Minyak Goreng Sawit 2L",
+                    "price": 34000,
+                    "qty": 2,
+                    "subtotal": 68000
+                  }
+                ],
+                "subtotal": 68000,
+                "grandTotal": 68000,
+                "paymentMethod": "tunai",
+                "paidAmount": 70000,
+                "changeAmount": 2000
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Transaksi Berhasil Disimpan" } }
+      }
+    },
+    "/api/transactions/detail/{id}": {
+      "get": {
+        "tags": ["06 - POS Transactions"],
+        "summary": "Detail Transaksi & Format Cetak Struk ESC/POS",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Detail & Struk" } }
+      }
+    },
+    "/api/transactions/refund/{id}": {
+      "post": {
+        "tags": ["06 - POS Transactions"],
+        "summary": "Refund Transaksi & Restok Otomatis",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Refund Berhasil" } }
+      }
+    },
+    "/api/shifts/current": {
+      "get": {
+        "tags": ["07 - Shifts & Expenses"],
+        "summary": "Ambil Shift Kasir yang Sedang Aktif",
+        "responses": { "200": { "description": "Shift Aktif" } }
+      }
+    },
+    "/api/shifts/open": {
+      "post": {
+        "tags": ["07 - Shifts & Expenses"],
+        "summary": "Buka Shift Kasir dengan Modal Awal",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "openingCash": 200000,
+                "deviceId": "AND-998877665544-UUID",
+                "notes": "Modal kasir pagi"
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Shift Dibuka" } }
+      }
+    },
+    "/api/shifts/close": {
+      "post": {
+        "tags": ["07 - Shifts & Expenses"],
+        "summary": "Tutup Shift & Rekonsiliasi Kas Laci Otomatis",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "shiftId": "PASTE_SHIFT_ID",
+                "closingCash": 1250000,
+                "notes": "Tutup kasir shift sore"
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Rekonsiliasi Selesai" } }
+      }
+    },
+    "/api/shifts/expenses": {
+      "get": {
+        "tags": ["07 - Shifts & Expenses"],
+        "summary": "Daftar Pengeluaran Operasional Toko",
+        "responses": { "200": { "description": "List Pengeluaran" } }
+      },
+      "post": {
+        "tags": ["07 - Shifts & Expenses"],
+        "summary": "Catat Pengeluaran Kasir",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "amount": 35000,
+                "paymentMethod": "kas_laci",
+                "notes": "Beli roll kertas thermal 58mm"
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Pengeluaran Dicatat" } }
+      }
+    },
+    "/api/preorders": {
+      "get": {
+        "tags": ["08 - Pre-Orders"],
+        "summary": "Daftar Pesanan Pre-Order (PO)",
+        "responses": { "200": { "description": "List Pre-Order" } }
+      },
+      "post": {
+        "tags": ["08 - Pre-Orders"],
+        "summary": "Buat Pesanan Pre-Order dengan Jadwal Ambil & DP",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "pickupDate": "2026-12-01T15:00:00Z",
+                "items": [
+                  {
+                    "name": "Kue Ulang Tahun Custom 24cm",
+                    "qty": 1,
+                    "price": 250000
+                  }
+                ],
+                "totalAmount": 250000,
+                "downPayment": 100000,
+                "notes": "DP 100rb"
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Pre-Order Berhasil Dicatat" } }
+      }
+    },
+    "/api/consignments": {
+      "get": {
+        "tags": ["09 - Consignments"],
+        "summary": "Daftar Barang Konsinyasi (Titip-Jual)",
+        "responses": { "200": { "description": "List Konsinyasi" } }
+      },
+      "post": {
+        "tags": ["09 - Consignments"],
+        "summary": "Terima Barang Konsinyasi Supplier",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "supplierId": "PASTE_SUPPLIER_ID",
+                "items": [
+                  {
+                    "productId": "PASTE_PRODUCT_ID",
+                    "qty": 20,
+                    "commissionRate": 15,
+                    "unitCost": 17000,
+                    "unitPrice": 20000
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Konsinyasi Dibuat" } }
+      }
+    },
+    "/api/customers": {
+      "get": {
+        "tags": ["10 - Customers & Debts"],
+        "summary": "Daftar Database Pelanggan",
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "List Pelanggan" } }
+      },
+      "post": {
+        "tags": ["10 - Customers & Debts"],
+        "summary": "Tambah Pelanggan Baru",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "Budi Santoso",
+                "phone": "081987654321",
+                "email": "budi.santoso@gmail.com",
+                "creditLimit": 1500000
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Pelanggan Berhasil Dibuat" } }
+      }
+    },
+    "/api/customers/rfm": {
+      "get": {
+        "tags": ["10 - Customers & Debts"],
+        "summary": "Hasil Segmentasi Analisis RFM Pelanggan",
+        "responses": { "200": { "description": "Analisis RFM" } }
+      }
+    },
+    "/api/customers/debts": {
+      "get": {
+        "tags": ["10 - Customers & Debts"],
+        "summary": "Daftar Piutang Pelanggan",
+        "responses": { "200": { "description": "List Piutang" } }
+      }
+    },
+    "/api/customers/debts/pay": {
+      "post": {
+        "tags": ["10 - Customers & Debts"],
+        "summary": "Bayar / Cicil Piutang Pelanggan",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "debtId": "PASTE_DEBT_ID",
+                "customerId": "PASTE_CUSTOMER_ID",
+                "amount": 100000,
+                "paymentMethod": "tunai"
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Pembayaran Berhasil" } }
+      }
+    },
+    "/api/reports/dashboard": {
+      "get": {
+        "tags": ["11 - Reports & Analytics"],
+        "summary": "Ringkasan Eksekutif (8 KPI Utama)",
+        "responses": { "200": { "description": "8 KPI Dashboard" } }
+      }
+    },
+    "/api/reports/sales": {
+      "get": {
+        "tags": ["11 - Reports & Analytics"],
+        "summary": "Laporan Penjualan Terperinci",
+        "parameters": [
+          { "name": "groupBy", "in": "query", "schema": { "type": "string", "default": "daily" } }
+        ],
+        "responses": { "200": { "description": "Laporan Penjualan" } }
+      }
+    },
+    "/api/reports/products": {
+      "get": {
+        "tags": ["11 - Reports & Analytics"],
+        "summary": "Kinerja Produk (Top 10 & Worst 10)",
+        "responses": { "200": { "description": "Kinerja Produk" } }
+      }
+    },
+    "/api/reports/profit-loss": {
+      "get": {
+        "tags": ["11 - Reports & Analytics"],
+        "summary": "Laporan Laba Rugi (P&L)",
+        "responses": { "200": { "description": "Laba Rugi" } }
+      }
+    },
+    "/api/sync/pull": {
+      "get": {
+        "tags": ["12 - Offline Sync & Backup"],
+        "summary": "Pull Master Data untuk Caching SQLite HP Android",
+        "responses": { "200": { "description": "Master Data Offline" } }
+      }
+    },
+    "/api/sync/push-transactions": {
+      "post": {
+        "tags": ["12 - Offline Sync & Backup"],
+        "summary": "Push Transaksi Offline saat HP Kembali Terkoneksi",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "deviceId": "AND-998877665544-UUID",
+                "offlineTransactions": [
+                  {
+                    "invoiceNumber": "OFFLINE-INV-001",
+                    "grandTotal": 75000,
+                    "paymentMethod": "tunai",
+                    "items": [
+                      {
+                        "name": "Beras Premium 5kg",
+                        "qty": 1,
+                        "price": 75000
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Transaksi Offline Tersinkron" } }
+      }
+    },
+    "/api/sync/cloud-sync": {
+      "post": {
+        "tags": ["12 - Offline Sync & Backup"],
+        "summary": "Trigger Sync ke Cloud & Buat Snapshot Backup Otomatis",
+        "responses": { "200": { "description": "Data berhasil disinkronkan dan di-backup" } }
+      }
+    },
+    "/api/sync/download-db": {
+      "get": {
+        "tags": ["12 - Offline Sync & Backup"],
+        "summary": "Download Langsung File Database kasir.db Lokal",
+        "responses": { "200": { "description": "Download File SQLite Database" } }
+      }
+    },
+    "/api/sync/backup/latest": {
+      "get": {
+        "tags": ["12 - Offline Sync & Backup"],
+        "summary": "Ambil File Backup Cloud Terbaru untuk Restore HP",
+        "responses": { "200": { "description": "Data Backup" } }
+      }
+    }
+  }
+}

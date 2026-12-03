@@ -1,0 +1,15 @@
+meta {
+  name: Refund Transaction
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/transactions/refund/GANTI_DENGAN_TRANSACTION_ID
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

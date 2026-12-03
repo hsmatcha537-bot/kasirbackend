@@ -1,0 +1,15 @@
+meta {
+  name: Receive PO & Add Stock
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/suppliers/po/GANTI_DENGAN_PO_ID/receive
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

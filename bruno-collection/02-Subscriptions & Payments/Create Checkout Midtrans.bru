@@ -1,0 +1,25 @@
+meta {
+  name: Create Checkout Midtrans
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/subscriptions/checkout
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "planId": "GANTI_DENGAN_ID_PLAN_DARI_GET_PLANS"
+  }
+}

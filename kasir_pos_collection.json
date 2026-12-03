@@ -1,0 +1,787 @@
+{
+  "info": {
+    "name": "Kasir POS Backend API",
+    "_postman_id": "c1f7a42e-8a21-4f7d-b57d-9912d0bf93c4",
+    "description": "Dokumentasi API Lengkap Kasir POS (Model Subscription, Lisensi Device, Transaksi, Shift, Konsinyasi, Laporan, Offline Sync)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - System Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Auth & Users",
+      "item": [
+        {
+          "name": "Register Toko & Owner",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"storeName\": \"Toko Berkah Sejahtera\",\n  \"businessMode\": \"retail_grosir\",\n  \"name\": \"Ahmad Dani\",\n  \"email\": \"owner@tokoberkah.com\",\n  \"password\": \"Password123!\",\n  \"phone\": \"081234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.token) {",
+                  "    pm.environment.set('token', json.data.token);",
+                  "    pm.collectionVariables.set('token', json.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"owner@tokoberkah.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Add User Kasir / Staf",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Siti Kasir\",\n  \"email\": \"siti.kasir@tokoberkah.com\",\n  \"password\": \"KasirPassword123!\",\n  \"role\": \"cashier\",\n  \"pin_code\": \"123456\",\n  \"permissions\": {\n    \"pos_checkout\": true,\n    \"refund_transaction\": false\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "users"]
+            }
+          }
+        },
+        {
+          "name": "Get Store Users",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "users"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Subscriptions & Payments",
+      "item": [
+        {
+          "name": "Get Subscription Plans",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/subscriptions/plans",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "subscriptions", "plans"]
+            }
+          }
+        },
+        {
+          "name": "Get Current Subscription Status",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/subscriptions/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "subscriptions", "status"]
+            }
+          }
+        },
+        {
+          "name": "Create Checkout Midtrans",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planId\": \"PASTE_PLAN_ID_HERE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/subscriptions/checkout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "subscriptions", "checkout"]
+            }
+          }
+        },
+        {
+          "name": "Midtrans Webhook Simulator",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"SUB-1700000000-1234\",\n  \"transaction_status\": \"settlement\",\n  \"payment_type\": \"qris\",\n  \"gross_amount\": \"399000.00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/subscriptions/webhook/midtrans",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "subscriptions", "webhook", "midtrans"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Device Licenses",
+      "item": [
+        {
+          "name": "Get Store Licenses",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/licenses",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "licenses"]
+            }
+          }
+        },
+        {
+          "name": "Activate Device HP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"licenseKey\": \"POS-A1B2-C3D4-E5F6-7890\",\n  \"deviceId\": \"AND-998877665544-UUID\",\n  \"deviceName\": \"Xiaomi Redmi Note 12\",\n  \"deviceModel\": \"22111317G\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/licenses/activate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "licenses", "activate"]
+            }
+          }
+        },
+        {
+          "name": "Verify Device Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/licenses/verify?licenseKey=POS-A1B2-C3D4-E5F6-7890&deviceId=AND-998877665544-UUID",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "licenses", "verify"],
+              "query": [
+                { "key": "licenseKey", "value": "POS-A1B2-C3D4-E5F6-7890" },
+                { "key": "deviceId", "value": "AND-998877665544-UUID" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Transfer License (Pindah HP)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"licenseKey\": \"POS-A1B2-C3D4-E5F6-7890\",\n  \"newDeviceId\": \"AND-112233445566-NEW-UUID\",\n  \"newDeviceName\": \"Samsung Galaxy A54\",\n  \"newDeviceModel\": \"SM-A546E\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/licenses/transfer",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "licenses", "transfer"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Products & Stock",
+      "item": [
+        {
+          "name": "Get Categories",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "categories"]
+            }
+          }
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sembako & Bahan Pokok\",\n  \"icon\": \"shopping-bag\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "categories"]
+            }
+          }
+        },
+        {
+          "name": "Get All Products",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?page=1&limit=20&search=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "search", "value": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Product with Variants, Multi-Unit & Grosir",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Minyak Goreng Sawit 2L\",\n  \"barcode\": \"8991234567890\",\n  \"sku\": \"MYK-SWT-2L\",\n  \"unit\": \"pouch\",\n  \"allowDecimal\": false,\n  \"trackStock\": true,\n  \"minStockAlert\": 10,\n  \"variants\": [\n    {\n      \"name\": \"Pouch 2 Liter\",\n      \"barcode\": \"8991234567890\",\n      \"purchasePrice\": 30000,\n      \"sellingPrice\": 34000,\n      \"stock\": 50\n    }\n  ],\n  \"units\": [\n    {\n      \"unitName\": \"Karton (6 Pouch)\",\n      \"conversionRate\": 6,\n      \"sellingPrice\": 198000,\n      \"barcode\": \"8991234567999\"\n    }\n  ],\n  \"priceTiers\": [\n    {\n      \"minQty\": 3,\n      \"price\": 33000\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"]
+            }
+          }
+        },
+        {
+          "name": "Stock Opname Adjustment",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"PASTE_PRODUCT_ID\",\n  \"variantId\": \"PASTE_VARIANT_ID\",\n  \"qty\": 55,\n  \"type\": \"adjustment\",\n  \"notes\": \"Opname fisik toko akhir bulan\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/stock/adjust",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "stock", "adjust"]
+            }
+          }
+        },
+        {
+          "name": "Get Expiring Batches",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/stock/expiring-batches?days=30",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "stock", "expiring-batches"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Promotions",
+      "item": [
+        {
+          "name": "Get Active Promotions",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/promos?activeOnly=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "promos"]
+            }
+          }
+        },
+        {
+          "name": "Create Promo Tebus Murah",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tebus Murah Minyak Rp 10.000\",\n  \"promoType\": \"tebus_murah\",\n  \"minPurchase\": 100000,\n  \"startDate\": \"2026-01-01T00:00:00Z\",\n  \"endDate\": \"2026-12-31T23:59:59Z\",\n  \"rules\": {\n    \"rewardProductId\": \"PASTE_PRODUCT_ID\",\n    \"specialPrice\": 10000,\n    \"maxQty\": 1\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/promos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "promos"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - POS Transactions",
+      "item": [
+        {
+          "name": "Checkout POS Transaction",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"AND-998877665544-UUID\",\n  \"items\": [\n    {\n      \"productId\": \"PASTE_PRODUCT_ID\",\n      \"variantId\": \"PASTE_VARIANT_ID\",\n      \"name\": \"Minyak Goreng Sawit 2L\",\n      \"price\": 34000,\n      \"qty\": 2,\n      \"subtotal\": 68000\n    }\n  ],\n  \"subtotal\": 68000,\n  \"grandTotal\": 68000,\n  \"paymentMethod\": \"tunai\",\n  \"paidAmount\": 70000,\n  \"changeAmount\": 2000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transactions"]
+            }
+          }
+        },
+        {
+          "name": "Get Transactions History",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions?page=1&limit=20&status=completed",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transactions"]
+            }
+          }
+        },
+        {
+          "name": "Get Transaction Detail & Receipt Print Format",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/detail/PASTE_TRANSACTION_ID",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transactions", "detail", "PASTE_TRANSACTION_ID"]
+            }
+          }
+        },
+        {
+          "name": "Refund Transaction",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/refund/PASTE_TRANSACTION_ID",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transactions", "refund", "PASTE_TRANSACTION_ID"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Shifts & Expenses",
+      "item": [
+        {
+          "name": "Get Active Shift",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/shifts/current",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shifts", "current"]
+            }
+          }
+        },
+        {
+          "name": "Open Shift Kasir",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"openingCash\": 200000,\n  \"deviceId\": \"AND-998877665544-UUID\",\n  \"notes\": \"Modal kasir pagi\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shifts/open",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shifts", "open"]
+            }
+          }
+        },
+        {
+          "name": "Close Shift & Reconcile Cash",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shiftId\": \"PASTE_SHIFT_ID\",\n  \"closingCash\": 1250000,\n  \"notes\": \"Tutup kasir malam\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shifts/close",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shifts", "close"]
+            }
+          }
+        },
+        {
+          "name": "Record Operational Expense",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 35000,\n  \"paymentMethod\": \"kas_laci\",\n  \"notes\": \"Beli roll kertas thermal 58mm\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shifts/expenses",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shifts", "expenses"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Pre-Orders",
+      "item": [
+        {
+          "name": "Create Pre-Order (PO)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickupDate\": \"2026-12-01T15:00:00Z\",\n  \"items\": [\n    {\n      \"name\": \"Kue Ulang Tahun Custom 24cm\",\n      \"qty\": 1,\n      \"price\": 250000\n    }\n  ],\n  \"totalAmount\": 250000,\n  \"downPayment\": 100000,\n  \"notes\": \"DP 100rb\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/preorders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "preorders"]
+            }
+          }
+        },
+        {
+          "name": "Get Pre-Orders",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/preorders?status=pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "preorders"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Consignments",
+      "item": [
+        {
+          "name": "Get Consignments",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/consignments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "consignments"]
+            }
+          }
+        },
+        {
+          "name": "Create Consignment",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierId\": \"PASTE_SUPPLIER_ID\",\n  \"items\": [\n    {\n      \"productId\": \"PASTE_PRODUCT_ID\",\n      \"qty\": 20,\n      \"commissionRate\": 15,\n      \"unitCost\": 17000,\n      \"unitPrice\": 20000\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/consignments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "consignments"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Customers & Debts",
+      "item": [
+        {
+          "name": "Get Customers",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers?search=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers"]
+            }
+          }
+        },
+        {
+          "name": "Create Customer",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"phone\": \"081987654321\",\n  \"email\": \"budi.santoso@gmail.com\",\n  \"creditLimit\": 1500000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/customers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers"]
+            }
+          }
+        },
+        {
+          "name": "Get RFM Analysis",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/rfm",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers", "rfm"]
+            }
+          }
+        },
+        {
+          "name": "Get Customer Debts (Piutang)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/debts?status=unpaid",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers", "debts"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Reports & Analytics",
+      "item": [
+        {
+          "name": "Executive Dashboard (8 KPI)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports", "dashboard"]
+            }
+          }
+        },
+        {
+          "name": "Detailed Sales Report",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/sales?groupBy=daily",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports", "sales"]
+            }
+          }
+        },
+        {
+          "name": "Product Performance (Top & Worst 10)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports", "products"]
+            }
+          }
+        },
+        {
+          "name": "Profit & Loss (P&L) Report",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/profit-loss",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports", "profit-loss"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Offline Sync & Backup",
+      "item": [
+        {
+          "name": "Pull Master Data (Offline Caching)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sync/pull",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sync", "pull"]
+            }
+          }
+        },
+        {
+          "name": "Push Offline Transactions",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"AND-998877665544-UUID\",\n  \"offlineTransactions\": [\n    {\n      \"invoiceNumber\": \"OFFLINE-INV-001\",\n      \"grandTotal\": 75000,\n      \"paymentMethod\": \"tunai\",\n      \"items\": [\n        {\n          \"name\": \"Beras Premium 5kg\",\n          \"qty\": 1,\n          \"price\": 75000\n        }\n      ]\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/sync/push-transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sync", "push-transactions"]
+            }
+          }
+        },
+        {
+          "name": "Get Latest Backup for Restore",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sync/backup/latest",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sync", "backup", "latest"]
+            }
+          }
+        },
+        {
+          "name": "Trigger Cloud Sync & Snapshot Backup",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sync/cloud-sync",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sync", "cloud-sync"]
+            }
+          }
+        },
+        {
+          "name": "Download Database File (kasir.db)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sync/download-db",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sync", "download-db"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

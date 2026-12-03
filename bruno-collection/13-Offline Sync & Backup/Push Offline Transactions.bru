@@ -1,0 +1,42 @@
+meta {
+  name: Push Offline Transactions
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/sync/push-transactions
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "deviceId": "AND-998877665544-UUID",
+    "offlineTransactions": [
+      {
+        "invoiceNumber": "OFFLINE-INV-20261123-0001",
+        "items": [
+          {
+            "productId": "GANTI_PRODUCT_ID",
+            "name": "Beras Premium 5kg",
+            "qty": 1,
+            "price": 75000,
+            "subtotal": 75000
+          }
+        ],
+        "subtotal": 75000,
+        "grandTotal": 75000,
+        "paymentMethod": "tunai"
+      }
+    ]
+  }
+}

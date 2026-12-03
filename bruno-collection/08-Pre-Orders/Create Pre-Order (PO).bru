@@ -1,0 +1,38 @@
+meta {
+  name: Create Pre-Order (PO)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/preorders
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "pickupDate": "2026-12-01T15:00:00Z",
+    "items": [
+      {
+        "productId": "GANTI_PRODUCT_ID",
+        "name": "Kue Tart Ulang Tahun Custom 24cm",
+        "qty": 1,
+        "price": 250000,
+        "notes": "Tulisan: Selamat Ulang Tahun Ayah"
+      }
+    ],
+    "subtotal": 250000,
+    "totalAmount": 250000,
+    "downPayment": 100000,
+    "notes": "DP Tunai 100rb, sisa 150rb dilunasi saat ambil"
+  }
+}

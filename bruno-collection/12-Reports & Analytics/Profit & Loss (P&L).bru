@@ -1,0 +1,15 @@
+meta {
+  name: Profit & Loss (P&L)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/reports/profit-loss
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

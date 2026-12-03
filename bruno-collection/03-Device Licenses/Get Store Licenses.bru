@@ -1,0 +1,15 @@
+meta {
+  name: Get Store Licenses
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/licenses
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

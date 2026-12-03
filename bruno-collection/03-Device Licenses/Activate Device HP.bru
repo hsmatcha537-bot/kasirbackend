@@ -1,0 +1,24 @@
+meta {
+  name: Activate Device HP
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/licenses/activate
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "licenseKey": "POS-A1B2-C3D4-E5F6-7890",
+    "deviceId": "AND-998877665544-UUID",
+    "deviceName": "Xiaomi Redmi Note 12",
+    "deviceModel": "22111317G"
+  }
+}

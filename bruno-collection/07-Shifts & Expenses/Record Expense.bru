@@ -1,0 +1,27 @@
+meta {
+  name: Record Expense
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/shifts/expenses
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "amount": 35000,
+    "paymentMethod": "kas_laci",
+    "notes": "Beli kertas thermal struk kasir 58mm 5 roll"
+  }
+}

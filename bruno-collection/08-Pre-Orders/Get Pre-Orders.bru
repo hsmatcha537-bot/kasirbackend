@@ -1,0 +1,15 @@
+meta {
+  name: Get Pre-Orders
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/preorders?status=pending
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

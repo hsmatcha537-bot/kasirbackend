@@ -1,0 +1,15 @@
+meta {
+  name: Get Subscription Status
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/subscriptions/status
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

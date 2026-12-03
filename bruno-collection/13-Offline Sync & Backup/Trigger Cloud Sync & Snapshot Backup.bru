@@ -1,0 +1,15 @@
+meta {
+  name: Trigger Cloud Sync & Snapshot Backup
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/sync/cloud-sync
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

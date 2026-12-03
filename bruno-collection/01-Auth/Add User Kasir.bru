@@ -1,0 +1,35 @@
+meta {
+  name: Add User Kasir
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/auth/users
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Siti Kasir",
+    "email": "siti.kasir@tokoberkah.com",
+    "password": "KasirPassword123!",
+    "role": "cashier",
+    "pin_code": "123456",
+    "permissions": {
+      "pos_checkout": true,
+      "refund_transaction": false,
+      "manage_products": false,
+      "view_reports": false
+    }
+  }
+}

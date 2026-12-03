@@ -1,0 +1,32 @@
+meta {
+  name: Update Store Settings
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/api/stores/settings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Toko Berkah Sejahtera POS",
+    "phone": "081234567890",
+    "address": "Jl. Raya Pasar Induk No. 88, Jakarta Timur",
+    "businessMode": "retail_grosir",
+    "receiptHeader": "SELAMAT DATANG DI TOKO BERKAH\nMurah, Lengkap, dan Terpercaya",
+    "receiptFooter": "Terima kasih atas kunjungan Anda!\nBarang yang sudah dibeli tidak dapat ditukar/dikembalikan.",
+    "taxPercentage": 0,
+    "serviceChargePercentage": 0
+  }
+}

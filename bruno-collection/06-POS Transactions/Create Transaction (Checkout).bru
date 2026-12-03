@@ -1,0 +1,49 @@
+meta {
+  name: Create Transaction (Checkout)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/transactions
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "deviceId": "AND-998877665544-UUID",
+    "items": [
+      {
+        "productId": "GANTI_PRODUCT_ID",
+        "variantId": "GANTI_VARIANT_ID",
+        "name": "Minyak Goreng Sawit 2L",
+        "variantName": "Pouch 2 Liter",
+        "price": 34000,
+        "qty": 2,
+        "discount": 0,
+        "subtotal": 68000
+      }
+    ],
+    "subtotal": 68000,
+    "discountType": "nominal",
+    "discountValue": 0,
+    "totalDiscount": 0,
+    "taxAmount": 0,
+    "serviceCharge": 0,
+    "shippingCost": 0,
+    "grandTotal": 68000,
+    "paymentMethod": "tunai",
+    "paidAmount": 70000,
+    "changeAmount": 2000,
+    "notes": "Pelanggan bayar pas pecahan 50rb + 20rb"
+  }
+}

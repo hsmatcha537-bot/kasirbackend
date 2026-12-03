@@ -1,0 +1,15 @@
+meta {
+  name: Download Database File (kasir.db)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/sync/download-db
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

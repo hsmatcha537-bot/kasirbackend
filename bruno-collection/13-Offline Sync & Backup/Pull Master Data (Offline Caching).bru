@@ -1,0 +1,15 @@
+meta {
+  name: Pull Master Data (Offline Caching)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/sync/pull
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

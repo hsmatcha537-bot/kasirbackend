@@ -1,0 +1,37 @@
+meta {
+  name: Create Purchase Order
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/suppliers/po
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "supplierId": "GANTI_SUPPLIER_ID",
+    "items": [
+      {
+        "productId": "GANTI_PRODUCT_ID",
+        "variantId": "GANTI_VARIANT_ID",
+        "name": "Minyak Goreng Sawit 2L",
+        "qty": 50,
+        "costPrice": 29000,
+        "subtotal": 1450000
+      }
+    ],
+    "totalAmount": 1450000,
+    "notes": "Restock mingguan minyak goreng 50 pcs"
+  }
+}

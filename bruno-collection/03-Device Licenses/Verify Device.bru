@@ -1,0 +1,11 @@
+meta {
+  name: Verify Device
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/licenses/verify?licenseKey=POS-A1B2-C3D4-E5F6-7890&deviceId=AND-998877665544-UUID
+  body: none
+  auth: none
+}

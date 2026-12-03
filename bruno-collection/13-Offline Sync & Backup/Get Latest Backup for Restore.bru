@@ -1,0 +1,15 @@
+meta {
+  name: Get Latest Backup for Restore
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/sync/backup/latest
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

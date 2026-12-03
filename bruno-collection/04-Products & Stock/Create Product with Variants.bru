@@ -1,0 +1,58 @@
+meta {
+  name: Create Product with Variants
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/products
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Minyak Goreng Sawit 2L",
+    "barcode": "8991234567890",
+    "sku": "MYK-SWT-2L",
+    "unit": "pouch",
+    "allowDecimal": false,
+    "trackStock": true,
+    "minStockAlert": 10,
+    "variants": [
+      {
+        "name": "Pouch 2 Liter",
+        "barcode": "8991234567890",
+        "purchasePrice": 30000,
+        "sellingPrice": 34000,
+        "stock": 50
+      }
+    ],
+    "units": [
+      {
+        "unitName": "Karton (6 Pouch)",
+        "conversionRate": 6,
+        "sellingPrice": 198000,
+        "barcode": "8991234567999"
+      }
+    ],
+    "priceTiers": [
+      {
+        "minQty": 3,
+        "price": 33000
+      },
+      {
+        "minQty": 10,
+        "price": 32000
+      }
+    ]
+  }
+}

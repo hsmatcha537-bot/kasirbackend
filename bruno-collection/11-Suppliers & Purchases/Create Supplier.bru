@@ -1,0 +1,30 @@
+meta {
+  name: Create Supplier
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/suppliers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "PT Distribusi Sembako Nusantara",
+    "contactPerson": "Pak Hendra",
+    "phone": "081122334455",
+    "email": "sales@sembakonusantara.com",
+    "address": "Kawasan Industri Pulo Gadung, Jakarta Timur",
+    "bankDetails": "BCA 1234567890 a.n PT Distribusi Sembako"
+  }
+}

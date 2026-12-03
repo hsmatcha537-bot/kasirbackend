@@ -1,0 +1,15 @@
+meta {
+  name: Get Expiring Batches
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/products/stock/expiring-batches?days=30
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

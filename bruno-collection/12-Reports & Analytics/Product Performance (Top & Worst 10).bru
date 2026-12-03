@@ -1,0 +1,15 @@
+meta {
+  name: Product Performance (Top & Worst 10)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/reports/products
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

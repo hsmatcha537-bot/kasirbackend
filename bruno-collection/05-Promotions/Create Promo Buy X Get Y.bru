@@ -1,0 +1,34 @@
+meta {
+  name: Create Promo Buy X Get Y
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/promos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Beli 2 Gratis 1 Sabun Cuci",
+    "promoType": "buy_x_get_y",
+    "minPurchase": 0,
+    "startDate": "2026-01-01T00:00:00Z",
+    "endDate": "2026-12-31T23:59:59Z",
+    "rules": {
+      "buyQty": 2,
+      "freeQty": 1,
+      "type": "same_item"
+    }
+  }
+}

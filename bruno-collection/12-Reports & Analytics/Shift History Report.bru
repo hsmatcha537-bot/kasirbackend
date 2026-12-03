@@ -1,0 +1,15 @@
+meta {
+  name: Shift History Report
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/reports/shifts?limit=30
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

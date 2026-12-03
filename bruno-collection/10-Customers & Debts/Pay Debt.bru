@@ -1,0 +1,29 @@
+meta {
+  name: Pay Debt
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/customers/debts/pay
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "debtId": "GANTI_DEBT_ID",
+    "customerId": "GANTI_CUSTOMER_ID",
+    "amount": 100000,
+    "paymentMethod": "tunai",
+    "notes": "Cicilan piutang belanja tanggal 1"
+  }
+}

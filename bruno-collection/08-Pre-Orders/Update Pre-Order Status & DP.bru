@@ -1,0 +1,26 @@
+meta {
+  name: Update Pre-Order Status & DP
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/api/preorders/GANTI_DENGAN_PREORDER_ID/status
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "fulfillmentStatus": "completed",
+    "paidAmount": 150000
+  }
+}
