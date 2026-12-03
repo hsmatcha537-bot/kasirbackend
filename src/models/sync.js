@@ -62,7 +62,9 @@ module.exports = {
   // Create automatic SQLite snapshot backup
   createLocalSnapshot: async (storeId) => {
     try {
-      const backupDir = path.join(__dirname, "../../uploads/backups");
+      const backupDir = process.env.VERCEL
+        ? path.join("/tmp", "uploads/backups")
+        : path.join(__dirname, "../../uploads/backups");
       if (!fs.existsSync(backupDir)) {
         fs.mkdirSync(backupDir, { recursive: true });
       }

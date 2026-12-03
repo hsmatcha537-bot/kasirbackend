@@ -194,7 +194,9 @@ module.exports = {
 
   // Download langsung file database kasir.db saat ini
   downloadDbFile: (req, res) => {
-    const dbPath = path.join(__dirname, "../../database/kasir.db");
+    const dbPath = process.env.VERCEL
+      ? path.join("/tmp", "database/kasir.db")
+      : path.join(__dirname, "../../database/kasir.db");
     if (!fs.existsSync(dbPath)) {
       return wrapper.response(res, 404, "File database belum dibuat");
     }

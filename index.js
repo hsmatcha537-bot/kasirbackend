@@ -30,7 +30,8 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 // Static file serving for uploads (receipts, backups, logos)
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+const uploadsPath = process.env.VERCEL ? path.join("/tmp", "uploads") : path.join(__dirname, "uploads");
+app.use("/uploads", express.static(uploadsPath));
 
 // Welcome / Health check route
 app.get("/", (req, res) => {
@@ -64,9 +65,13 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(port, () => {
-  console.log(`====================================================`);
-  console.log(`🚀 POS Kasir Server is Running on port ${port}`);
-  console.log(`📍 Health Check: http://localhost:${port}/api/health`);
-  console.log(`====================================================`);
-});
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`====================================================`);
+    console.log(`🚀 POS Kasir Server is Running on port ${port}`);
+    console.log(`📍 Health Check: http://localhost:${port}/api/health`);
+    console.log(`====================================================`);
+  });
+}
+
+module.exports = app;
