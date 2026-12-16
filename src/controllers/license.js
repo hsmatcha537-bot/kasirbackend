@@ -195,6 +195,7 @@ module.exports = {
         buyer_name,
         buyer_phone,
         buyer_email,
+        new_password,
         notes,
         device_id,
         device_name,
@@ -214,6 +215,9 @@ module.exports = {
       if (buyer_name !== undefined) updateFields.buyer_name = buyer_name ? buyer_name.trim() : null;
       if (buyer_phone !== undefined) updateFields.buyer_phone = buyer_phone ? buyer_phone.trim() : null;
       if (buyer_email !== undefined) updateFields.buyer_email = buyer_email ? buyer_email.trim() : null;
+      if (new_password && typeof new_password === "string" && new_password.trim()) {
+        updateFields.buyer_initial_password = new_password.trim();
+      }
       if (notes !== undefined) updateFields.notes = notes || null;
       if (device_name !== undefined) updateFields.device_name = device_name ? device_name.trim() : null;
       if (device_model !== undefined) updateFields.device_model = device_model ? device_model.trim() : null;
@@ -242,6 +246,17 @@ module.exports = {
         return wrapper.response(res, 400, "Gagal memperbarui data lisensi & perangkat: " + (error?.message || "Error"));
       }
 
+      // Sinkronkan password baru ke akun owner toko di tabel users jika diisi
+      if (lic.store_id && new_password && typeof new_password === "string" && new_password.trim()) {
+        const { data: storeUsers } = await authModel.getStoreUsers(lic.store_id);
+        const ownerUser = (storeUsers || []).find((u) => u.role === "owner") || storeUsers?.[0];
+        if (ownerUser) {
+          const salt = await bcrypt.genSalt(10);
+          const hashedPassword = await bcrypt.hash(new_password.trim(), salt);
+          await authModel.updateUser(ownerUser.id, { password: hashedPassword });
+        }
+      }
+
       // Sinkronkan nama/HP pemilik ke tabel stores agar tetap tersimpan di Supabase meski kolom buyer_* belum dimigrasi
       if (lic.store_id && (buyer_name !== undefined || buyer_phone !== undefined)) {
         const storePatch = {};
@@ -256,6 +271,12 @@ module.exports = {
         ...updated,
         buyer_name: updated.buyer_name || buyer_name?.trim() || updated.stores?.owner_name || null,
         buyer_phone: updated.buyer_phone || buyer_phone?.trim() || updated.stores?.phone || null,
+        buyer_email: updated.buyer_email || buyer_email?.trim() || lic.buyer_email || null,
+        buyer_initial_password:
+          updated.buyer_initial_password ||
+          (new_password && typeof new_password === "string" && new_password.trim() ? new_password.trim() : null) ||
+          lic.buyer_initial_password ||
+          null,
       };
 
       return wrapper.response(res, 200, "Data lisensi dan perangkat berhasil diperbarui!", enriched);
@@ -343,6 +364,7 @@ module.exports = {
         buyerName,
         buyerPhone,
         buyerEmail,
+        buyerPassword,
         storeName,
         businessMode,
         planType,
@@ -389,8 +411,9 @@ module.exports = {
       // 3. Create Owner User for Buyer
       const cleanName = buyerName.toLowerCase().replace(/[^a-z0-9]/g, "");
       const cleanOrder = shopeeOrderId.toLowerCase().slice(-4);
-      const finalEmail = buyerEmail || `${cleanName}${cleanOrder}@poskasir.id`;
-      const initialPassword = `Kasir${Math.floor(1000 + Math.random() * 9000)}!`;
+      const finalEmail = (buyerEmail && buyerEmail.trim()) || `${cleanName}${cleanOrder}@poskasir.id`;
+      const initialPassword =
+        (buyerPassword && buyerPassword.trim()) || `Kasir${Math.floor(1000 + Math.random() * 9000)}!`;
 
       const salt = await bcrypt.genSalt(10);
       const hashedPassword = await bcrypt.hash(initialPassword, salt);
