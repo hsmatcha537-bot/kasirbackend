@@ -34,6 +34,7 @@ module.exports = {
         .single();
 
       // 2. Local SQLite
+      let localUpdated = null;
       try {
         const keys = Object.keys(updateData);
         if (keys.length > 0) {
@@ -42,13 +43,18 @@ module.exports = {
           values.push(id);
           db.prepare(`UPDATE stores SET ${setClause} WHERE id = ?`).run(...values);
         }
+        localUpdated = db.prepare("SELECT * FROM stores WHERE id = ?").get(id);
       } catch (e) {}
 
       if (!error && updated) {
         return { data: updated, error: null };
       }
 
-      return { data: updated, error: null };
+      if (localUpdated) {
+        return { data: localUpdated, error: null };
+      }
+
+      return { data: null, error: error || new Error("Toko tidak ditemukan") };
     } catch (error) {
       return { data: null, error };
     }

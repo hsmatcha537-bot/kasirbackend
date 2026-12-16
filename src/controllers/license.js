@@ -1,5 +1,6 @@
 const licenseModel = require("../models/license");
 const authModel = require("../models/auth");
+const storeModel = require("../models/store");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const wrapper = require("../utils/wrapper");
@@ -21,11 +22,14 @@ module.exports = {
     try {
       const { licenseKey, deviceId, deviceName, deviceModel } = req.body;
 
-      if (!licenseKey || !deviceId) {
+      const rawKey = typeof licenseKey === "string" ? licenseKey.trim() : "";
+      const rawDeviceId = typeof deviceId === "string" ? deviceId.trim() : "";
+
+      if (!rawKey || !rawDeviceId) {
         return wrapper.response(res, 400, "License Key dan Device ID (Hardware ID HP) wajib disertakan");
       }
 
-      const { data: license, error } = await licenseModel.findByKey(licenseKey);
+      const { data: license, error } = await licenseModel.findByKey(rawKey);
       if (error || !license) {
         return wrapper.response(res, 404, "Kunci lisensi tidak valid atau tidak ditemukan");
       }
@@ -48,7 +52,7 @@ module.exports = {
       }
 
       // Check if already bound to another device
-      if (license.device_id && license.device_id !== deviceId) {
+      if (license.device_id && license.device_id !== rawDeviceId) {
         return wrapper.response(
           res,
           409,
@@ -58,24 +62,24 @@ module.exports = {
 
       // Activate/bind device
       const { data: updatedLicense, error: updateError } = await licenseModel.updateLicense(license.id, {
-        device_id: deviceId,
+        device_id: rawDeviceId,
         device_name: deviceName || "Android POS Terminal",
         device_model: deviceModel || "Smartphone",
         activated_at: license.activated_at || new Date().toISOString(),
         last_sync_at: new Date().toISOString(),
       });
 
-      if (updateError) {
-        return wrapper.response(res, 500, "Gagal mengaktivasi lisensi: " + updateError.message);
+      if (updateError || !updatedLicense) {
+        return wrapper.response(res, 500, "Gagal mengaktivasi lisensi: " + (updateError?.message || "Data lisensi tidak ditemukan"));
       }
 
       return wrapper.response(res, 200, "Perangkat HP Android berhasil diaktivasi!", {
-        licenseKey: updatedLicense.license_key,
-        deviceId: updatedLicense.device_id,
-        store: license.stores,
-        businessMode: license.stores?.business_mode,
-        planType: license.plan_type,
-        expiresAt: license.expires_at,
+        licenseKey: updatedLicense.license_key || license.license_key,
+        deviceId: updatedLicense.device_id || rawDeviceId,
+        store: updatedLicense.stores || license.stores,
+        businessMode: (updatedLicense.stores || license.stores)?.business_mode,
+        planType: updatedLicense.plan_type || license.plan_type,
+        expiresAt: updatedLicense.expires_at || license.expires_at,
         activatedAt: updatedLicense.activated_at,
       });
     } catch (error) {
@@ -143,15 +147,15 @@ module.exports = {
         last_sync_at: new Date().toISOString(),
       });
 
-      if (updateError) {
-        return wrapper.response(res, 500, "Gagal memindahkan lisensi: " + updateError.message);
+      if (updateError || !updated) {
+        return wrapper.response(res, 500, "Gagal memindahkan lisensi: " + (updateError?.message || "Data lisensi tidak ditemukan"));
       }
 
       return wrapper.response(res, 200, "Aktivasi lisensi berhasil dipindahkan ke HP baru!", {
-        licenseKey: updated.license_key,
-        newDeviceId: updated.device_id,
+        licenseKey: updated.license_key || license.license_key,
+        newDeviceId: updated.device_id || newDeviceId,
         deactivationCount,
-        store: license.stores,
+        store: updated.stores || license.stores,
       });
     } catch (error) {
       return wrapper.response(res, 500, error.message || "Internal server error");
@@ -184,13 +188,89 @@ module.exports = {
     }
   },
 
+  updateLicenseDetails: async (req, res) => {
+    try {
+      const { id } = req.params;
+      const {
+        buyer_name,
+        buyer_phone,
+        buyer_email,
+        notes,
+        device_id,
+        device_name,
+        device_model,
+        is_active,
+      } = req.body;
+
+      const { data: lic, error: findErr } = await licenseModel.findById(id);
+      if (findErr || !lic) {
+        return wrapper.response(res, 404, "Lisensi tidak ditemukan");
+      }
+
+      const updateFields = {
+        updated_at: new Date().toISOString(),
+      };
+
+      if (buyer_name !== undefined) updateFields.buyer_name = buyer_name ? buyer_name.trim() : null;
+      if (buyer_phone !== undefined) updateFields.buyer_phone = buyer_phone ? buyer_phone.trim() : null;
+      if (buyer_email !== undefined) updateFields.buyer_email = buyer_email ? buyer_email.trim() : null;
+      if (notes !== undefined) updateFields.notes = notes || null;
+      if (device_name !== undefined) updateFields.device_name = device_name ? device_name.trim() : null;
+      if (device_model !== undefined) updateFields.device_model = device_model ? device_model.trim() : null;
+      if (is_active !== undefined) updateFields.is_active = is_active ? 1 : 0;
+
+      if (device_id !== undefined) {
+        const cleanDevId = typeof device_id === "string" ? device_id.trim() : device_id;
+        if (!cleanDevId) {
+          updateFields.device_id = null;
+          updateFields.device_name = null;
+          updateFields.device_model = null;
+          updateFields.activated_at = null;
+          if (lic.device_id) {
+            updateFields.deactivation_count = (lic.deactivation_count || 0) + 1;
+          }
+        } else {
+          updateFields.device_id = cleanDevId;
+          if (!lic.activated_at) {
+            updateFields.activated_at = new Date().toISOString();
+          }
+        }
+      }
+
+      const { data: updated, error } = await licenseModel.updateLicense(id, updateFields);
+      if (error || !updated) {
+        return wrapper.response(res, 400, "Gagal memperbarui data lisensi & perangkat: " + (error?.message || "Error"));
+      }
+
+      // Sinkronkan nama/HP pemilik ke tabel stores agar tetap tersimpan di Supabase meski kolom buyer_* belum dimigrasi
+      if (lic.store_id && (buyer_name !== undefined || buyer_phone !== undefined)) {
+        const storePatch = {};
+        if (buyer_name !== undefined) storePatch.owner_name = buyer_name ? buyer_name.trim() : null;
+        if (buyer_phone !== undefined) storePatch.phone = buyer_phone ? buyer_phone.trim() : null;
+        if (Object.keys(storePatch).length > 0) {
+          await storeModel.updateStore(lic.store_id, storePatch);
+        }
+      }
+
+      const enriched = {
+        ...updated,
+        buyer_name: updated.buyer_name || buyer_name?.trim() || updated.stores?.owner_name || null,
+        buyer_phone: updated.buyer_phone || buyer_phone?.trim() || updated.stores?.phone || null,
+      };
+
+      return wrapper.response(res, 200, "Data lisensi dan perangkat berhasil diperbarui!", enriched);
+    } catch (error) {
+      return wrapper.response(res, 500, error.message || "Internal server error");
+    }
+  },
+
   toggleLicenseStatus: async (req, res) => {
     try {
       const { id } = req.params;
       const { is_active } = req.body;
 
-      const lic = require("../config/database").prepare("SELECT * FROM device_licenses WHERE id = ?").get(id);
-      if (!lic) {
+      const { data: lic, error: findErr } = await licenseModel.findById(id);
+      if (findErr || !lic) {
         return wrapper.response(res, 404, "Lisensi tidak ditemukan");
       }
 
@@ -213,8 +293,8 @@ module.exports = {
   unbindDevice: async (req, res) => {
     try {
       const { id } = req.params;
-      const lic = require("../config/database").prepare("SELECT * FROM device_licenses WHERE id = ?").get(id);
-      if (!lic) {
+      const { data: lic, error: findErr } = await licenseModel.findById(id);
+      if (findErr || !lic) {
         return wrapper.response(res, 404, "Lisensi tidak ditemukan");
       }
 
@@ -240,8 +320,8 @@ module.exports = {
   deleteLicense: async (req, res) => {
     try {
       const { id } = req.params;
-      const lic = require("../config/database").prepare("SELECT * FROM device_licenses WHERE id = ?").get(id);
-      if (!lic) {
+      const { data: lic, error: findErr } = await licenseModel.findById(id);
+      if (findErr || !lic) {
         return wrapper.response(res, 404, "Lisensi tidak ditemukan");
       }
 
@@ -407,8 +487,8 @@ Jika ada kendala instalasi, silakan langsung balas chat ini ya kak. Kami siap me
       const { id } = req.params;
       const { planType, additionalDays } = req.body;
 
-      const dbLic = require("../config/database").prepare("SELECT * FROM device_licenses WHERE id = ?").get(id);
-      if (!dbLic) {
+      const { data: dbLic, error: findErr } = await licenseModel.findById(id);
+      if (findErr || !dbLic) {
         return wrapper.response(res, 404, "Lisensi tidak ditemukan");
       }
 

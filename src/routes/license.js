@@ -7,6 +7,8 @@ Router.get("/", authentication, checkRole(["owner", "admin"]), licenseController
 Router.post("/shopee-order", authentication, checkRole(["owner", "admin"]), licenseController.createShopeeBuyerLicense);
 Router.post("/generate", authentication, checkRole(["owner", "admin"]), licenseController.generateLicense);
 Router.post("/:id/extend", authentication, checkRole(["owner", "admin"]), licenseController.extendLicense);
+Router.put("/:id", authentication, checkRole(["owner", "admin"]), licenseController.updateLicenseDetails);
+Router.patch("/:id", authentication, checkRole(["owner", "admin"]), licenseController.updateLicenseDetails);
 Router.patch("/:id/status", authentication, checkRole(["owner", "admin"]), licenseController.toggleLicenseStatus);
 Router.post("/:id/unbind", authentication, checkRole(["owner", "admin"]), licenseController.unbindDevice);
 Router.delete("/:id", authentication, checkRole(["owner", "admin"]), licenseController.deleteLicense);

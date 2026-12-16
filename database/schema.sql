@@ -75,6 +75,14 @@ CREATE TABLE IF NOT EXISTS device_licenses (
     device_id VARCHAR(150), -- Hardware UUID / Android ID
     device_name VARCHAR(100),
     device_model VARCHAR(100),
+    buyer_name VARCHAR(150),
+    buyer_phone VARCHAR(30),
+    buyer_email VARCHAR(150),
+    buyer_initial_password VARCHAR(100),
+    shopee_order_id VARCHAR(100),
+    plan_type VARCHAR(50) DEFAULT 'enterprise_lifetime',
+    expires_at TIMESTAMPTZ,
+    notes TEXT,
     is_active BOOLEAN DEFAULT TRUE,
     activated_at TIMESTAMPTZ,
     last_sync_at TIMESTAMPTZ,
@@ -82,6 +90,16 @@ CREATE TABLE IF NOT EXISTS device_licenses (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Migrasi aman jika tabel device_licenses sudah ada sebelumnya di Supabase
+ALTER TABLE device_licenses ADD COLUMN IF NOT EXISTS buyer_name VARCHAR(150);
+ALTER TABLE device_licenses ADD COLUMN IF NOT EXISTS buyer_phone VARCHAR(30);
+ALTER TABLE device_licenses ADD COLUMN IF NOT EXISTS buyer_email VARCHAR(150);
+ALTER TABLE device_licenses ADD COLUMN IF NOT EXISTS buyer_initial_password VARCHAR(100);
+ALTER TABLE device_licenses ADD COLUMN IF NOT EXISTS shopee_order_id VARCHAR(100);
+ALTER TABLE device_licenses ADD COLUMN IF NOT EXISTS plan_type VARCHAR(50) DEFAULT 'enterprise_lifetime';
+ALTER TABLE device_licenses ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+ALTER TABLE device_licenses ADD COLUMN IF NOT EXISTS notes TEXT;
 
 -- 6. TRANSAKSI PEMBAYARAN MIDTRANS (PAYMENTS)
 CREATE TABLE IF NOT EXISTS payment_transactions (

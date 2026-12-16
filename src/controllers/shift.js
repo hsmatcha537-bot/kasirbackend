@@ -62,7 +62,7 @@ module.exports = {
 
       (transactions || []).forEach((t) => {
         if (t.status === "completed") {
-          if (t.payment_method === "tunai") {
+          if (t.payment_method === "tunai" || t.payment_method === "cash") {
             totalSalesCash += Number(t.grand_total);
           } else {
             totalSalesNonCash += Number(t.grand_total);
@@ -193,7 +193,7 @@ module.exports = {
       let totalSalesNonCash = 0;
       (transactions || []).forEach((t) => {
         if (t.status === "completed") {
-          if (t.payment_method === "tunai") totalSalesCash += Number(t.grand_total);
+          if (t.payment_method === "tunai" || t.payment_method === "cash") totalSalesCash += Number(t.grand_total);
           else totalSalesNonCash += Number(t.grand_total);
         }
       });

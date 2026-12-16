@@ -20,7 +20,7 @@ module.exports = {
       }
 
       // 2. Local fallback
-      const localUser = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
+      const localUser = db.prepare("SELECT * FROM users WHERE LOWER(email) = LOWER(?)").get(email.trim());
       if (localUser) {
         localUser.stores = db.prepare("SELECT * FROM stores WHERE id = ?").get(localUser.store_id);
         if (typeof localUser.permissions === "string") {
@@ -209,12 +209,28 @@ module.exports = {
         .single();
 
       // 2. Local update
+      let localUser = null;
       try {
-        const keys = Object.keys(updateData);
-        const setClause = keys.map((k) => `${k} = ?`).join(", ");
-        const values = Object.values(updateData);
-        values.push(id);
-        db.prepare(`UPDATE users SET ${setClause}, updated_at = datetime('now') WHERE id = ?`).run(...values);
+        const sqliteData = { ...updateData };
+        if (sqliteData.is_active !== undefined) {
+          sqliteData.is_active = sqliteData.is_active ? 1 : 0;
+        }
+        if (sqliteData.permissions && typeof sqliteData.permissions === "object") {
+          sqliteData.permissions = JSON.stringify(sqliteData.permissions);
+        }
+        const keys = Object.keys(sqliteData);
+        if (keys.length > 0) {
+          const setClause = keys.map((k) => `${k} = ?`).join(", ");
+          const values = Object.values(sqliteData);
+          values.push(id);
+          db.prepare(`UPDATE users SET ${setClause}, updated_at = datetime('now') WHERE id = ?`).run(...values);
+        }
+        localUser = db
+          .prepare("SELECT id, store_id, name, email, role, pin_code, permissions, is_active, created_at, updated_at FROM users WHERE id = ?")
+          .get(id);
+        if (localUser && typeof localUser.permissions === "string") {
+          try { localUser.permissions = JSON.parse(localUser.permissions); } catch (e) { localUser.permissions = {}; }
+        }
       } catch (e) {}
 
       if (!error && user) {
@@ -224,7 +240,11 @@ module.exports = {
         return { data: user, error: null };
       }
 
-      return { data: user, error: null };
+      if (localUser) {
+        return { data: localUser, error: null };
+      }
+
+      return { data: null, error: error || new Error("User tidak ditemukan") };
     } catch (error) {
       return { data: null, error };
     }
@@ -241,15 +261,23 @@ module.exports = {
         .single();
 
       // 2. Local update
+      let localUser = null;
       try {
         db.prepare("UPDATE users SET is_active = ?, updated_at = datetime('now') WHERE id = ?").run(isActive ? 1 : 0, id);
+        localUser = db
+          .prepare("SELECT id, store_id, name, email, role, pin_code, permissions, is_active, created_at, updated_at FROM users WHERE id = ?")
+          .get(id);
       } catch (e) {}
 
       if (!error && user) {
         return { data: user, error: null };
       }
 
-      return { data: user, error: null };
+      if (localUser) {
+        return { data: localUser, error: null };
+      }
+
+      return { data: null, error: error || new Error("User tidak ditemukan") };
     } catch (error) {
       return { data: null, error };
     }
